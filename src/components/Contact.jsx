@@ -1,247 +1,333 @@
-import { useState, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import {
+  Mail,
+  Phone,
+  MapPin,
+  ExternalLink,
+  FileText,
+  CheckCircle2,
+  Copy,
+  Terminal,
+  Send,
+  ArrowUpRight,
+} from 'lucide-react'
 import SectionReveal from './SectionReveal'
 
-const socials = [
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/lema.web/',
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-      </svg>
-    ),
-    color: '#E1306C',
-    handle: '@lema.web'
-  },
-  {
-    label: 'YouTube',
-    href: 'https://www.youtube.com/@leeshark',
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2.5 7.1C2.5 7.1 2.3 5.4 3 4.6 3.8 3.8 4.7 3.8 5.1 3.7 8.3 3.5 12 3.5 12 3.5s3.7 0 6.9.2c.4.1 1.3.1 2.1.9.7.8.9 2.5.9 2.5s.2 2 .2 4v1.7c0 2-.2 4-.2 4s-.2 1.7-.9 2.5c-.8.8-1.9.8-2.3.9-3.5.3-7 .2-7 .2s-3.7 0-6.9-.2c-.4-.1-1.5-.1-2.3-.9-.7-.8-.9-2.5-.9-2.5s-.2-2-.2-4V11.1c0-2 .2-4 .2-4z"/>
-        <polygon points="9.5,15.5 16,11.5 9.5,7.5"/>
-      </svg>
-    ),
-    color: '#FF0000',
-    handle: '@leeshark'
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/leeshark-p-1a9642291/',
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-        <rect width="4" height="12" x="2" y="9"/>
-        <circle cx="4" cy="4" r="2"/>
-      </svg>
-    ),
-    color: '#0077B5',
-    handle: 'leeshark-p'
-  },
-  {
-    label: 'GitHub',
-    href: 'https://github.com/leeshark21/',
-    icon: (
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-      </svg>
-    ),
-    color: '#00D4FF',
-    handle: '@leeshark21'
-  },
-]
+// Place your PDF file inside the "public" folder (public/Syed_Mehaboob_CV.pdf)
+const CV_URL = '/Syed_Mehaboob_CV.pdf'
+const EMAIL = 'annusyed.ashu@gmail.com'
+const PHONE = '+918367729016'
+
+const inquiryTopics = ['SOC / Cybersecurity', 'Aviation Security', 'Collaboration']
 
 export default function Contact() {
-  const formRef = useRef()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [statusMessage, setStatusMessage] = useState({ text: '', type: '' })
+  const [copiedField, setCopiedField] = useState(null)
+  const [topic, setTopic] = useState(inquiryTopics[0])
+  const [name, setName] = useState('')
+  const [senderEmail, setSenderEmail] = useState('')
+  const [message, setMessage] = useState('')
+  const [sentNotice, setSentNotice] = useState(false)
 
-  const sendEmail = (e) => {
+  const handleCopy = (text, field) => {
+    navigator.clipboard.writeText(text)
+    setCopiedField(field)
+    setTimeout(() => setCopiedField(null), 2000)
+  }
+
+  const handleDispatch = (e) => {
     e.preventDefault()
-    
-    const formData = new FormData(formRef.current)
-    const name = formData.get('name')
-    const email = formData.get('email')
-    const message = formData.get('message')
-    
-    if (!name || !email || !message) {
-      setStatusMessage({ text: 'Please fill in all required fields.', type: 'error' })
-      return
-    }
+    const subject = `[Portfolio · ${topic}] Message from ${name.trim() || 'Visitor'}`
+    const bodyLines = [
+      name.trim() ? `Name: ${name.trim()}` : null,
+      senderEmail.trim() ? `Reply-To: ${senderEmail.trim()}` : null,
+      `Topic: ${topic}`,
+      '',
+      message.trim(),
+    ]
+      .filter((line) => line !== null)
+      .join('\n')
 
-    setIsSubmitting(true)
-    setStatusMessage({ text: '', type: '' })
-
-    setTimeout(() => {
-      setStatusMessage({ text: 'Thank you! Your message has been received.', type: 'success' })
-      if (formRef.current) formRef.current.reset()
-      setIsSubmitting(false)
-    }, 1200)
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines)}`
+    setSentNotice(true)
+    setTimeout(() => setSentNotice(false), 4000)
   }
 
   return (
-    <section id="contact" className="relative py-28 overflow-hidden">
-      
-      {/* Background Video */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none z-0"
-      >
-        <source src="/assets/contact_bg.mp4" type="video/mp4" />
-      </video>
-
-      <div className="absolute inset-0 bg-gradient-to-b from-[#020510] via-transparent to-[#020510] pointer-events-none z-0" />
-
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-
-        <SectionReveal>
-          <span className="pill-label mb-8 inline-flex">
-            <span className="dot" />07 · Contact
-          </span>
-        </SectionReveal>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          
-          {/* Left Column: Info & Socials */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
-            <SectionReveal delay={0.1}>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-tight font-grotesk mb-4">
-                LET'S BUILD<br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500">
-                  SOMETHING GREAT
-                </span>
-              </h2>
-              <p className="text-slate-300 text-base leading-relaxed">
-                Open for full-stack AI development, custom web/mobile applications, and cybersecurity solutions. Send a message to start a conversation!
-              </p>
-            </SectionReveal>
-
-            {/* Direct Contact Cards */}
-            <SectionReveal delay={0.2}>
+    <section id="contact" className="relative py-20 lg:py-24 scroll-mt-20 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* LEFT COLUMN: Header, Availability, Direct Channels & Links */}
+          <div className="lg:col-span-5 space-y-7">
+            <SectionReveal>
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-                    📧
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Email</span>
-                    <a href="mailto:leesharkofficial@gmail.com" className="text-sm font-semibold text-white hover:text-cyan-400 transition-colors">
-                      leesharkofficial@gmail.com
-                    </a>
-                  </div>
+                <span className="pill-label">
+                  <span className="dot" />
+                  08 · LET'S CONNECT
+                </span>
+
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.02] font-grotesk uppercase">
+                  LET'S <span className="grad-cyan">CONNECT.</span>
+                </h2>
+
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-light">
+                  Open to Aviation Security leadership, SOC Analyst roles, and security operations collaborations.
+                </p>
+
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 font-mono text-[11px] text-emerald-300">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Available · Hyderabad, India</span>
                 </div>
               </div>
             </SectionReveal>
 
-            {/* Social Grid */}
-            <SectionReveal delay={0.3}>
+            {/* Clean Direct Channel List */}
+            <SectionReveal delay={0.1}>
               <div className="space-y-3">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Follow & Connect</span>
-                <div className="grid grid-cols-2 gap-3">
-                  {socials.map((s) => (
-                    <motion.a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md flex items-center gap-3 hover:bg-white/10 hover:border-cyan-400/40 transition-all text-slate-200 hover:text-cyan-300"
-                      whileHover={{ scale: 1.03, x: 2 }}
-                    >
-                      <div style={{ color: s.color }}>{s.icon}</div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-bold leading-tight truncate">{s.label}</span>
-                        <span className="text-[9px] text-slate-400 leading-tight truncate">{s.handle}</span>
+                {/* Email Row */}
+                <div className="hud-panel rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-cyan/40 transition-colors">
+                  <a href={`mailto:${EMAIL}`} className="flex items-center gap-3.5 min-w-0 flex-1 group">
+                    <div className="w-10 h-10 rounded-xl bg-cyan/10 border border-cyan/25 flex items-center justify-center text-cyan flex-shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Email</div>
+                      <div className="font-sans font-semibold text-sm text-white group-hover:text-cyan transition-colors truncate">
+                        {EMAIL}
                       </div>
-                    </motion.a>
-                  ))}
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(EMAIL, 'email')}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer font-mono text-[11px] flex items-center gap-1.5 flex-shrink-0"
+                    title="Copy Email"
+                  >
+                    {copiedField === 'email' ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Phone Row */}
+                <div className="hud-panel rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-emerald-400/40 transition-colors">
+                  <a href={`tel:${PHONE}`} className="flex items-center gap-3.5 min-w-0 flex-1 group">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 flex-shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Phone</div>
+                      <div className="font-mono font-semibold text-sm text-white group-hover:text-emerald-300 transition-colors truncate">
+                        +91 8367729016
+                      </div>
+                    </div>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(PHONE, 'phone')}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer font-mono text-[11px] flex items-center gap-1.5 flex-shrink-0"
+                    title="Copy Phone"
+                  >
+                    {copiedField === 'phone' ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Location Row */}
+                <div className="hud-panel rounded-2xl p-4 flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-violet/10 border border-violet/25 flex items-center justify-center text-violet flex-shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Base Sector</div>
+                    <div className="font-sans font-semibold text-sm text-white">Hyderabad, Telangana, India</div>
+                  </div>
                 </div>
               </div>
             </SectionReveal>
-          </div>
 
-          {/* Right Column: Contact Form */}
-          <div className="lg:col-span-7">
-            <SectionReveal delay={0.2}>
-              <div className="p-8 sm:p-10 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-2xl shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
-                
-                <h3 className="text-2xl font-bold text-white mb-6 font-grotesk">Send a Direct Message</h3>
+            {/* Compact Profiles + Resume Bar */}
+            <SectionReveal delay={0.16}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <a
+                  href="https://www.linkedin.com/in/syed-mehaboob-596346222"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hud-panel rounded-2xl px-4 py-3.5 flex items-center justify-between hover:border-cyan/45 transition-all group"
+                >
+                  <span className="font-grotesk font-semibold text-sm text-white group-hover:text-cyan transition-colors">
+                    LinkedIn
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-cyan transition-colors" />
+                </a>
 
-                <form ref={formRef} onSubmit={sendEmail} className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block mb-1.5">Your Name</label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        placeholder="Your full name"
-                        className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block mb-1.5">Email Address</label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        placeholder="your.email@example.com"
-                        className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
-                      />
-                    </div>
-                  </div>
+                <a
+                  href="https://tryhackme.com/p/syedmehaboob"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hud-panel rounded-2xl px-4 py-3.5 flex items-center justify-between hover:border-violet/50 transition-all group"
+                >
+                  <span className="inline-flex items-center gap-2 font-grotesk font-semibold text-sm text-white group-hover:text-violet transition-colors">
+                    <Terminal className="w-3.5 h-3.5 text-violet" />
+                    TryHackMe
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-violet transition-colors" />
+                </a>
 
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block mb-1.5">Subject</label>
-                    <input
-                      type="text"
-                      name="subject"
-                      placeholder="Project Inquiry / Job Opportunity"
-                      className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] font-bold text-slate-400 tracking-wider uppercase block mb-1.5">Message</label>
-                    <textarea
-                      name="message"
-                      rows={5}
-                      required
-                      placeholder="Tell me about your project or inquiry..."
-                      className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:border-cyan-400 focus:outline-none transition-colors resize-none"
-                    />
-                  </div>
-
-                  {statusMessage.text && (
-                    <div className={`p-4 rounded-xl text-sm font-medium border ${
-                      statusMessage.type === 'success'
-                        ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-300'
-                        : 'bg-rose-500/10 border-rose-500/40 text-rose-300'
-                    }`}>
-                      {statusMessage.text}
-                    </div>
-                  )}
-
-                  <motion.button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-4 px-8 rounded-xl font-bold text-slate-950 text-sm tracking-wider uppercase bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 shadow-[0_0_25px_rgba(56,189,248,0.4)] transition-all cursor-pointer disabled:opacity-50"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                  >
-                    {isSubmitting ? 'Sending Message...' : 'Send Message →'}
-                  </motion.button>
-                </form>
+                <a
+                  href={CV_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-2xl px-4 py-3.5 bg-cyan/15 border border-cyan/35 hover:border-cyan hover:bg-cyan/20 flex items-center justify-between transition-all group"
+                >
+                  <span className="inline-flex items-center gap-2 font-grotesk font-semibold text-sm text-cyan">
+                    <FileText className="w-3.5 h-3.5" />
+                    Resume CV
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-cyan transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
               </div>
             </SectionReveal>
           </div>
 
+          {/* RIGHT COLUMN: Sleek Interactive Message Console */}
+          <div className="lg:col-span-7">
+            <SectionReveal delay={0.14}>
+              <form
+                onSubmit={handleDispatch}
+                className="relative hud-panel-accent rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6 overflow-hidden"
+              >
+                <div className="absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-cyan to-transparent" />
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+                  <div>
+                    <div className="font-mono text-[11px] text-cyan uppercase tracking-widest">
+                      Direct Message Console
+                    </div>
+                    <h3 className="font-grotesk font-bold text-xl sm:text-2xl text-white mt-1">
+                      Send a Quick Note
+                    </h3>
+                  </div>
+                  <span className="font-mono text-[11px] text-slate-400">
+                    Opens pre-filled email
+                  </span>
+                </div>
+
+                {/* Inquiry Topic Selector */}
+                <div className="space-y-2">
+                  <label className="block font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                    Topic
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {inquiryTopics.map((item) => {
+                      const active = topic === item
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setTopic(item)}
+                          className={`px-3.5 py-1.5 rounded-full font-mono text-xs transition-all cursor-pointer border ${
+                            active
+                              ? 'bg-cyan/20 border-cyan text-cyan shadow-[0_0_14px_rgba(0,212,255,0.2)]'
+                              : 'bg-white/[0.03] border-white/10 text-slate-300 hover:border-white/25 hover:text-white'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Name & Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-name" className="block font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                      Your Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Recruiter / Hiring Manager"
+                      className="w-full rounded-xl bg-black/40 border border-white/10 focus:border-cyan/60 focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-email" className="block font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                      Your Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={senderEmail}
+                      onChange={(e) => setSenderEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full rounded-xl bg-black/40 border border-white/10 focus:border-cyan/60 focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Message */}
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-message" className="block font-mono text-[11px] text-slate-400 uppercase tracking-wider">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={4}
+                    required
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share role details, interview availability, or collaboration inquiry..."
+                    className="w-full rounded-xl bg-black/40 border border-white/10 focus:border-cyan/60 focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors resize-none"
+                  />
+                </div>
+
+                {/* Submit Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                  <button
+                    type="submit"
+                    className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan via-sky-300 to-cyan text-slate-950 font-grotesk font-bold text-xs tracking-wider uppercase inline-flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,212,255,0.28)] hover:shadow-[0_0_36px_rgba(0,212,255,0.48)] transition-all hover:scale-[1.01] cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Compose &amp; Send Email</span>
+                  </button>
+
+                  {sentNotice ? (
+                    <span className="font-mono text-xs text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                      Mail client triggered
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-slate-400">
+                      Direct reply to {EMAIL}
+                    </span>
+                  )}
+                </div>
+              </form>
+            </SectionReveal>
+          </div>
         </div>
       </div>
     </section>

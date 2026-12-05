@@ -1,136 +1,156 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion'
+import { Shield, Terminal, ArrowDown } from 'lucide-react'
 
-const Hero = ({ onPreloadComplete }) => {
-  const [text, setText] = useState('MEHABOOB');
-  const containerRef = useRef(null);
-  const textRef = useRef(null);
-  const subtitleRef = useRef(null);
-  const imageRef = useRef(null);
-
-  useEffect(() => {
-    // Lock scroll during animation
-    window.scrollTo(0, 0);
-    document.body.style.overflow = 'hidden';
-
-    const target = "PORTFOLIO";
-    const start = "MEHABOOB";
-    let iterations = 0;
-    let intervalId;
-    let timeoutId;
-
-    const imageLoadPromise = new Promise((resolve) => {
-      const img = new window.Image();
-      img.src = '/assets/hero_center.png';
-      if (img.complete) {
-        resolve();
-      } else {
-        img.onload = resolve;
-        img.onerror = resolve;
-      }
-    });
-
-    const delayPromise = new Promise((resolve) => {
-      timeoutId = setTimeout(resolve, 1000);
-    });
-
-    let isMounted = true;
-
-    Promise.all([imageLoadPromise, delayPromise]).then(() => {
-      if (!isMounted) return;
-
-      intervalId = setInterval(() => {
-        setText(() => {
-          let newText = target.split("").map((letter, index) => {
-            if (index < Math.floor(iterations)) {
-              return target[index]; // Target letter
-            }
-            if (index < start.length) {
-              return start[index]; // Original letter
-            }
-            return "";
-          }).join("");
-          return newText;
-        });
-
-        if (iterations >= target.length) {
-          clearInterval(intervalId);
-
-          document.body.style.overflow = 'auto'; // Unlock scroll
-          if (onPreloadComplete) onPreloadComplete(); // Unlock rest of the website
-
-          const isMobile = window.innerWidth < 768;
-
-          // 1. Move central text container up from 50% to resting place
-          if (containerRef.current) {
-            containerRef.current.style.transition = 'top 1.5s cubic-bezier(0.645, 0.045, 0.355, 1)';
-            containerRef.current.style.top = isMobile ? "20%" : "45%";
-          }
-
-          // 2. Fade and slide up Subtitle
-          setTimeout(() => {
-            if (subtitleRef.current) {
-              subtitleRef.current.style.transition = 'transform 1.2s cubic-bezier(0.215, 0.61, 0.355, 1), opacity 1.2s cubic-bezier(0.215, 0.61, 0.355, 1)';
-              subtitleRef.current.style.transform = 'translateY(0)';
-              subtitleRef.current.style.opacity = '1';
-            }
-          }, 100);
-
-          // 3. Slide image upward to center
-          if (imageRef.current) {
-            imageRef.current.style.transition = 'transform 1.5s cubic-bezier(0.215, 0.61, 0.355, 1)';
-            imageRef.current.style.transform = 'translateY(0)';
-          }
-        }
-        iterations += 1 / 3; // Controls speed of letter swap
-      }, 50); // 50ms per step
-    });
-
-    return () => {
-      isMounted = false;
-      document.body.style.overflow = 'auto';
-      clearTimeout(timeoutId);
-      clearInterval(intervalId);
-    };
-  }, [onPreloadComplete]);
+const Hero = () => {
+  const scrollToAbout = () => {
+    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
     <section
-      className="relative min-h-screen flex items-end justify-center bg-cover bg-center bg-no-repeat overflow-hidden"
-      style={{ background: 'radial-gradient(circle, #222222 0%, #000000 80%)' }}
+      id="hero"
+      className="relative min-h-screen flex items-end justify-center overflow-hidden overflow-x-hidden"
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
-
+      {/* Atmospheric Runway Layer (Radially Masked) */}
       <div
-        ref={containerRef}
-        className="absolute top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-0 pointer-events-none select-none flex flex-col items-start w-max"
-      >
-        <h1
-          ref={textRef}
-          className="text-[16vw] md:text-[10rem] lg:text-[14rem] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-gray-300 to-gray-800 drop-shadow-2xl pr-4 md:pr-8 leading-none uppercase"
-        >
-          {text}
-        </h1>
+        className="absolute inset-0 pointer-events-none z-0 opacity-[0.14]"
+        style={{
+          backgroundImage: 'url(/images/runway-bg.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center bottom',
+          maskImage: 'radial-gradient(ellipse 80% 70% at 50% 60%, black 15%, transparent 80%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 70% at 50% 60%, black 15%, transparent 80%)',
+        }}
+      />
 
-        <p
-          ref={subtitleRef}
-          className="absolute -bottom-8 left-1/2 -translate-x-1/2 md:translate-x-0 md:-bottom-12 md:left-auto md:right-0 lg:right-4 text-white text-base md:text-2xl lg:text-3xl drop-shadow-md z-20 opacity-0 w-max translate-y-[50px] whitespace-nowrap"
-        >
-          <span className="font-bold">Aviation Security</span> <span className="font-light italic text-gray-300">Professional</span>
-        </p>
+      {/* Behind-Portrait Aura Glow */}
+      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-[320px] sm:w-[500px] lg:w-[660px] h-[320px] sm:h-[500px] lg:h-[660px] rounded-full bg-gradient-to-t from-cyan/20 via-violet/15 to-transparent blur-[95px] pointer-events-none z-0" />
+
+      {/* Tactical HUD Corner Coordinates (Desktop) */}
+      <div className="absolute top-24 inset-x-0 max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 hidden md:flex items-center justify-between pointer-events-none z-20 font-mono text-[11px] tracking-[0.18em] text-slate-400 uppercase">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 border-t border-l border-cyan/70" />
+          <span>SYS // AVSEC-SOC-PROFILE</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span>SECTOR // HYD-IN · ACTIVE</span>
+          <span className="w-2 h-2 border-t border-r border-violet/70" />
+        </div>
       </div>
 
-      <div
-        ref={imageRef}
-        className="relative z-10 text-center text-white flex flex-col items-center w-full pointer-events-none translate-y-[100vh]"
+      {/* Central Big Typography Layer (Behind Portrait) */}
+      <div className="absolute top-[15%] sm:top-[18%] md:top-[24%] inset-x-0 z-0 pointer-events-none select-none flex justify-center px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full flex justify-center"
+        >
+          <h1
+            className="w-full text-center font-bold text-transparent bg-clip-text bg-gradient-to-b from-white/95 via-slate-300/45 to-slate-700/15 drop-shadow-2xl leading-none uppercase font-grotesk whitespace-nowrap"
+            style={{
+              fontSize: 'clamp(1.85rem, 8.4vw, 8.75rem)',
+              letterSpacing: '-0.03em',
+            }}
+          >
+            SYED MEHABOOB
+          </h1>
+        </motion.div>
+      </div>
+
+      {/* Floating HUD Telemetry Cards (Consistent 1400px container) */}
+      <div className="absolute inset-0 max-w-[1400px] mx-auto px-6 sm:px-8 lg:px-12 pointer-events-none z-20 hidden md:flex items-center justify-between">
+        {/* Left HUD Column: Aviation Security Ops */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.35 }}
+          className="space-y-3 pointer-events-auto -translate-y-10 w-[260px]"
+        >
+          <div className="hud-panel rounded-2xl p-4 space-y-1.5 hover:border-cyan/40 transition-all">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Aviation Ops</span>
+              </div>
+              <Shield className="w-3.5 h-3.5 text-cyan" />
+            </div>
+            <div className="text-sm font-bold text-white font-grotesk">BCAS Screener Certified</div>
+            <div className="text-[11px] text-cyan font-mono">Air India · Ex-Vistara · IndiGo</div>
+          </div>
+
+          <div className="hud-panel rounded-2xl p-4 hover:border-cyan/40 transition-all">
+            <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Active Tenure</div>
+            <div className="text-xl font-bold text-white font-grotesk mt-0.5">4+ Years Operations</div>
+          </div>
+        </motion.div>
+
+        {/* Right HUD Column: Cyber Defense */}
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.35 }}
+          className="space-y-3 pointer-events-auto -translate-y-10 w-[260px]"
+        >
+          <div className="hud-panel rounded-2xl p-4 space-y-1.5 text-right hover:border-violet/45 transition-all">
+            <div className="flex items-center justify-between">
+              <Terminal className="w-3.5 h-3.5 text-violet" />
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Cyber Defense</span>
+                <span className="w-2 h-2 rounded-full bg-cyan animate-pulse" />
+              </div>
+            </div>
+            <div className="text-sm font-bold text-white font-grotesk">ISC2 CC &amp; Google Cyber</div>
+            <div className="text-[11px] text-violet font-mono">SOC Triage · Network Defense</div>
+          </div>
+
+          <div className="hud-panel rounded-2xl p-4 text-right hover:border-emerald-400/40 transition-all">
+            <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Regulatory Framework</div>
+            <div className="text-base font-bold text-emerald-400 font-grotesk mt-0.5">BCAS &amp; ICAO Compliant</div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Hero Portrait Container */}
+      <motion.div
+        initial={{ opacity: 0, y: 36 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+        className="relative z-10 flex flex-col items-center justify-end w-full pointer-events-none"
       >
-        <img
-          src="/assets/hero_center.png"
-          alt="Hero Center Graphic"
-          className="w-full max-w-md object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-        />
+        <div className="relative flex justify-center">
+          <img
+            src="/assets/hero_center.png"
+            alt="Syed Mehaboob - Aviation Security Professional"
+            className="h-[65vh] sm:h-[72vh] md:h-[80vh] lg:h-[86vh] w-auto max-w-[92vw] object-contain object-bottom drop-shadow-[0_25px_60px_rgba(0,0,0,0.88)] filter brightness-[1.03] contrast-[1.03]"
+          />
+        </div>
+      </motion.div>
+
+      {/* Smooth Bottom Blend Overlay */}
+      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#020510] via-[#020510]/85 to-transparent z-[15] pointer-events-none" />
+
+      {/* Centered Subtitle & Scroll Cue */}
+      <div className="absolute bottom-6 sm:bottom-8 md:bottom-10 inset-x-0 z-20 flex justify-center px-4 pointer-events-none">
+        <motion.button
+          type="button"
+          onClick={scrollToAbout}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.28 }}
+          className="pointer-events-auto inline-flex items-center justify-center px-4 sm:px-6 py-2 rounded-full bg-[#020510]/75 border border-cyan/25 hover:border-cyan/55 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.65)] max-w-full transition-colors cursor-pointer group"
+        >
+          <p className="text-white text-[11px] sm:text-sm md:text-base font-mono tracking-[0.16em] uppercase flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center">
+            <span className="w-2 h-2 rounded-full bg-cyan animate-ping inline-block flex-shrink-0" />
+            <span className="font-semibold text-cyan">Aviation Security</span>
+            <span className="text-slate-500">|</span>
+            <span className="font-normal text-slate-200">Cybersecurity</span>
+            <ArrowDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan group-hover:translate-y-0.5 transition-all hidden sm:inline-block" />
+          </p>
+        </motion.button>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Hero;
+export default Hero

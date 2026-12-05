@@ -91,14 +91,15 @@ export default function IntroAnimation({ onComplete }) {
   useEffect(() => {
     const iv = setInterval(() => setProgress(p => {
       if (p >= 100) { clearInterval(iv); return 100 }
-      return p + 1.7
-    }), 33)
-    const t1 = setTimeout(() => setLeaving(true), 3200)
-    const t2 = setTimeout(onComplete, 3900)
+      return p + 3.8
+    }), 25)
+    const t1 = setTimeout(() => setLeaving(true), 1300)
+    const t2 = setTimeout(onComplete, 1750)
     return () => { clearTimeout(t1); clearTimeout(t2); clearInterval(iv) }
   }, [onComplete])
 
-  const skip = () => { setLeaving(true); setTimeout(onComplete, 500) }
+  const skip = () => { setLeaving(true); setTimeout(onComplete, 300) }
+
 
   return (
     <AnimatePresence>

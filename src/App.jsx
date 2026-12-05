@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ThemeProvider } from './context/ThemeContext'
-import IntroAnimation from './components/IntroAnimation'
 import MainPortfolio from './components/MainPortfolio'
 
 function CustomCursor() {
@@ -12,7 +11,19 @@ function CustomCursor() {
 
   useEffect(() => {
     const onMove = e => { pos.current = { x: e.clientX, y: e.clientY } }
+    const onOver = e => {
+      if (e.target.closest('a, button, [role="button"]')) {
+        ringRef.current?.classList.add('hovered')
+      }
+    }
+    const onOut = e => {
+      if (e.target.closest('a, button, [role="button"]')) {
+        ringRef.current?.classList.remove('hovered')
+      }
+    }
     window.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseover', onOver)
+    document.addEventListener('mouseout', onOut)
 
     const animate = () => {
       ring.current.x += (pos.current.x - ring.current.x) * 0.12
@@ -27,36 +38,29 @@ function CustomCursor() {
     }
     raf.current = requestAnimationFrame(animate)
 
-    const onEnter = () => ringRef.current?.classList.add('hovered')
-    const onLeave = () => ringRef.current?.classList.remove('hovered')
-    const interactives = document.querySelectorAll('a, button')
-    interactives.forEach(el => { el.addEventListener('mouseenter', onEnter); el.addEventListener('mouseleave', onLeave) })
-
     return () => {
       window.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseover', onOver)
+      document.removeEventListener('mouseout', onOut)
       cancelAnimationFrame(raf.current)
     }
   }, [])
 
   return (
     <>
-      <div ref={dotRef}  className="cursor-dot"  style={{ position: 'fixed', top: 0, left: 0, zIndex: 99999, pointerEvents: 'none' }} />
-      <div ref={ringRef} className="cursor-ring" style={{ position: 'fixed', top: 0, left: 0, zIndex: 99998, pointerEvents: 'none' }} />
+      <div ref={dotRef}  className="cursor-dot hidden md:block"  style={{ position: 'fixed', top: 0, left: 0, zIndex: 99999, pointerEvents: 'none' }} />
+      <div ref={ringRef} className="cursor-ring hidden md:block" style={{ position: 'fixed', top: 0, left: 0, zIndex: 99998, pointerEvents: 'none' }} />
     </>
   )
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false)
-
   return (
     <ThemeProvider>
       <CustomCursor />
-      {!introDone ? (
-        <IntroAnimation onComplete={() => setIntroDone(true)} />
-      ) : (
-        <MainPortfolio />
-      )}
+      <MainPortfolio />
     </ThemeProvider>
   )
 }
+
+

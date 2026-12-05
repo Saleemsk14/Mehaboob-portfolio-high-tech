@@ -1,55 +1,59 @@
 const items = [
-  { text: 'Aviation Security', color: 'var(--cyan)' },
-  { text: 'BCAS Compliance', color: 'var(--text3)' },
-  { text: 'Cybersecurity', color: 'var(--violet)' },
-  { text: 'TryHackMe Top 10%', color: 'var(--cyan)' },
-  { text: 'CISF Coordination', color: 'var(--text3)' },
-  { text: 'Ethical Hacking', color: 'var(--violet)' },
-  { text: 'AVSEC Protocol', color: 'var(--text3)' },
-  { text: 'Network Security', color: 'var(--cyan)' },
-  { text: 'Air India', color: 'var(--text3)' },
-  { text: 'Vistara', color: 'var(--text3)' },
-  { text: 'IndiGo', color: 'var(--text3)' },
-  { text: 'SOC Analysis', color: 'var(--violet)' },
-  { text: 'Linux Security', color: 'var(--cyan)' },
-  { text: 'Pen Testing', color: 'var(--violet)' },
-  { text: 'Airport Operations', color: 'var(--text3)' },
-  { text: 'AI Learner', color: 'var(--cyan)' },
+  { text: 'Aviation Security', color: '#00D4FF' },
+  { text: 'BCAS & ICAO Compliance', color: '#7A9CC0' },
+  { text: 'SOC Monitoring', color: '#8B5CF6' },
+  { text: 'SIEM & Log Triage', color: '#00D4FF' },
+  { text: 'ISC2 CC Certified', color: '#10B981' },
+  { text: 'MITRE ATT&CK', color: '#8B5CF6' },
+  { text: 'Incident Response', color: '#00D4FF' },
+  { text: 'Wireshark & Snort', color: '#7A9CC0' },
+  { text: 'Threat Identification', color: '#10B981' },
+  { text: 'Cyber Kill Chain', color: '#8B5CF6' },
+  { text: 'Audit Readiness', color: '#7A9CC0' },
+  { text: 'TryHackMe SOC L1', color: '#00D4FF' },
 ]
 
 const doubled = [...items, ...items]
 
 export default function MarqueeBanner() {
   return (
-    <div style={{ position: 'relative', overflow: 'hidden', padding: '14px 0' }}>
-      {/* Glass strip */}
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,212,255,0.03)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }} />
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.15), rgba(139,92,246,0.15), transparent)' }} />
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.15), rgba(139,92,246,0.15), transparent)' }} />
+    <div className="relative overflow-hidden py-3.5 z-10">
+      <div
+        className="absolute inset-0"
+        style={{
+          background: 'rgba(0, 212, 255, 0.03)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+        }}
+      />
+      <div
+        className="absolute top-0 left-0 right-0 h-px"
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.22), rgba(139,92,246,0.22), transparent)' }}
+      />
+      <div
+        className="absolute bottom-0 left-0 right-0 h-px"
+        style={{ background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.22), rgba(139,92,246,0.22), transparent)' }}
+      />
 
       {/* Edge fades */}
-      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 100, background: 'linear-gradient(90deg, var(--bg), transparent)', zIndex: 2, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 100, background: 'linear-gradient(-90deg, var(--bg), transparent)', zIndex: 2, pointerEvents: 'none' }} />
+      <div
+        className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(90deg, #020510, transparent)' }}
+      />
+      <div
+        className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
+        style={{ background: 'linear-gradient(-90deg, #020510, transparent)' }}
+      />
 
-      <div className="marquee-inner" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="marquee-inner relative z-[1]">
         {doubled.map((item, i) => (
           <span
             key={i}
-            style={{
-              fontFamily: 'JetBrains Mono',
-              fontSize: 11, fontWeight: 500,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
-              color: item.color,
-              padding: '0 24px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 10,
-              whiteSpace: 'nowrap',
-            }}
+            className="font-mono text-[11px] font-medium tracking-[0.15em] uppercase px-6 inline-flex items-center gap-3 whitespace-nowrap"
+            style={{ color: item.color }}
           >
             {item.text}
-            <span style={{ color: 'rgba(0,212,255,0.2)', fontSize: 14 }}>◆</span>
+            <span className="text-cyan/25 text-xs">◆</span>
           </span>
         ))}
       </div>
